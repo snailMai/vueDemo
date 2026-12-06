@@ -24,11 +24,16 @@ function createPage(t, send) {
   return { page: context.subject, queue }
 }
 
-test('新增级别初始 P2，顶部列表筛选与新增级别互不影响', t => {
-  const { page } = createPage(t, async () => '合成成功')
-  assert.equal(page.addPriority.value, 'P2')
-  page.switchPriority('P1')
-  assert.equal(page.addPriority.value, 'P2')
+test('新增级别初始 P1，默认提交 P1，顶部列表筛选与新增级别互不影响', t => {
+  const calls = []
+  const { page } = createPage(t, async command => { calls.push(command); return '合成成功' })
+  assert.equal(page.addPriority.value, 'P1')
+  page.switchPriority('P2')
+  assert.equal(page.addPriority.value, 'P1')
+  page.addInput.value = '合成默认级别任务'
+  page.addTask()
+  assert.equal(calls[0].fields.priority, 'P1')
+  assert.equal(page.addPriority.value, 'P1')
   page.addPriority.value = 'P0'
   page.switchPriority('P3')
   assert.equal(page.addPriority.value, 'P0')
@@ -56,6 +61,7 @@ test('空名称不提交，名称中的 P1 不覆盖明确选择的级别', t =>
   page.addInput.value = '   '
   page.addTask()
   assert.equal(calls.length, 0)
+  page.addPriority.value = 'P2'
   page.addInput.value = '说明 P1 的使用方法'
   page.addTask()
   assert.equal(calls[0].fields.name, '说明 P1 的使用方法')

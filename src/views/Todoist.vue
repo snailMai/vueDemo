@@ -29,7 +29,7 @@ const showRecurring = ref(false)
 const selected = ref(new Set())
 const addInput = ref('')
 // 新增级别独立于顶部查询分组；连续添加时保留选择。
-const addPriority = ref('P2')
+const addPriority = ref('P1')
 const editInput = ref('')
 const editPriority = ref('P2')
 const editNote = ref('')
