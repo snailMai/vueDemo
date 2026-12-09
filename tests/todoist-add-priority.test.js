@@ -7,7 +7,7 @@ import { useTodoistQueue } from '../src/composables/useTodoistQueue.js'
 import { TodoistRequestError } from '../src/api/todoist.js'
 
 // 直接运行页面的 setup 逻辑；只替换网络与生命周期，不调用真实任务服务。
-function createPage(t, send) {
+function createPage(t, send, fetchTasks = async () => []) {
   const source = readFileSync(new URL('../src/views/Todoist.vue', import.meta.url), 'utf8')
     .split('<script setup>')[1].split('</script>')[0].replace(/^import .+$/gm, '')
   let queue
@@ -16,12 +16,27 @@ function createPage(t, send) {
     ref, computed, nextTick, AbortController, TodoistRequestError,
     onMounted: () => {}, onBeforeUnmount: callback => cleanup.push(callback),
     setTimeout: () => 0, clearTimeout: () => {},
-    fetchTodoistTasks: async () => [],
+    fetchTodoistTasks: fetchTasks,
     useTodoistQueue: () => (queue = useTodoistQueue(send))
   })
-  vm.runInContext(source + '\nglobalThis.subject = { addInput, addPriority, activePriority, addTask, switchPriority };', context)
+  vm.runInContext(source + '\nglobalThis.subject = { addInput, addPriority, activePriority, addTask, switchPriority, loadTasks, visibleTasks };', context)
   t.after(() => cleanup.forEach(callback => callback()))
   return { page: context.subject, queue }
+}
+
+for (const priorities of [[], ['P0', 'P1', 'P2', 'P3'], ['P0', 'P2']]) {
+  test(`进入页面及首次加载默认展示 P1：${priorities.join('、') || '无任务'}`, async t => {
+    const tasks = priorities.map((priority, index) => ({ key: `synthetic-${index}`, priority }))
+    const { page } = createPage(t, async () => '合成成功', async () => tasks)
+    assert.equal(page.activePriority.value, 'P1')
+    await page.loadTasks()
+    assert.equal(page.activePriority.value, 'P1')
+    assert.deepEqual(Array.from(page.visibleTasks.value), tasks.filter(task => task.priority === 'P1'))
+    page.switchPriority('P3')
+    await page.loadTasks()
+    assert.equal(page.activePriority.value, 'P3')
+    assert.equal(page.addPriority.value, 'P1')
+  })
 }
 
 test('新增级别初始 P1，默认提交 P1，顶部列表筛选与新增级别互不影响', t => {

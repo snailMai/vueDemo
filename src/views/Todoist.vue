@@ -23,7 +23,7 @@ const statusMeta = {
 
 const tasks = ref([])
 const pendingAdds = ref([])
-const activePriority = ref('P2')
+const activePriority = ref('P1')
 // 「定时任务」按钮打开的弹窗：定时任务的查看／新增／修改／删除演示面板，不独立成页。
 const showRecurring = ref(false)
 const selected = ref(new Set())
@@ -36,7 +36,6 @@ const editNote = ref('')
 const deletion = ref(null)
 const editingId = ref(null)
 const editInputEl = ref(null)
-const loadedOnce = ref(false)
 const loading = ref(false)
 let loadController = null
 let loadPromise = null
@@ -91,11 +90,6 @@ async function readTasks() {
     tasks.value = list
     const alive = new Set(list.map(task => task.key))
     selected.value = new Set([...selected.value].filter(id => alive.has(id)))
-    if (!loadedOnce.value) {
-      loadedOnce.value = true
-      const first = todoistPriorities.find(priority => list.some(task => task.priority === priority))
-      if (first) activePriority.value = first
-    }
     return true
   } catch (error) {
     if (error?.name !== 'AbortError') {
