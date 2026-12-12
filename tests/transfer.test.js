@@ -15,20 +15,20 @@ function page(fetch, location = { hostname: 'test.local', port: '' }) {
   return { ...context.page, start: () => start(), cleanup: () => cleanup() }
 }
 
-test('电脑手机同步位于 todoist 之后，已有页面和未知地址回退保持不变', () => {
+test('信息同步位于 todoist 之后，已有页面和未知地址回退保持不变', () => {
   const index = toolPages.findIndex(item => item.path === '/Todoist')
   const transferIndex = toolPages.findIndex(item => item.path === '/Transfer')
   assert.ok(transferIndex > index)
-  assert.equal(toolPages[transferIndex].label, '电脑手机同步')
+  assert.equal(toolPages[transferIndex].label, '信息同步')
   assert.equal(transferIndex, toolPages.length - 1)
   assert.equal(routes.at(-1).redirect, '/About')
   assert.deepEqual(toolPages.slice(0, index + 1).map(item => item.path), ['/About', '/Todoist'])
 })
 
-test('首页提供电脑手机同步入口并复用现有卡片样式', () => {
+test('首页提供信息同步入口并复用现有卡片样式', () => {
   const source = readFileSync(new URL('../src/views/About.vue', import.meta.url), 'utf8')
   assert.match(source, /<RouterLink to="\/Transfer" class="tool-card">/)
-  assert.match(source, /<h2>电脑手机同步<\/h2>/)
+  assert.match(source, /<h2>信息同步<\/h2>/)
   assert.match(source, /<h2>Todoist<\/h2>/)
   assert.doesNotMatch(source, /<h2>todoist<\/h2>/)
   assert.equal((source.match(/class="tool-card"/g) || []).length, 4)

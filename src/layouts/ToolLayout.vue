@@ -31,7 +31,7 @@ const fitShellPaths = ['/About', '/ToolsCryption', '/GetRandomPWD']
       <header class="topbar"><span>日常所需，随手可用</span><span class="topbar-mark">TOOLS / {{ toolPages.length - 1 }}</span></header>
       <!-- 不使用 KeepAlive 缓存工具页，离开时执行页面的请求取消逻辑。 -->
       <main id="main-content" tabindex="-1"><RouterView /></main>
-      <footer class="footer">常用工具<span>文本加解密 · 随机密码 · Todoist · 电脑手机同步</span></footer>
+      <footer class="footer">常用工具<span>文本加解密 · 随机密码 · Todoist · 信息同步</span></footer>
     </div>
   </div>
 </template>

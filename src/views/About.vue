@@ -30,7 +30,7 @@
       </RouterLink>
       <RouterLink to="/Transfer" class="tool-card">
         <div class="card-top"><span class="card-icon" aria-hidden="true">⇄</span><span class="card-number">04</span></div>
-        <h2>电脑手机同步</h2>
+        <h2>信息同步</h2>
         <p>在电脑与手机间同步文本和文件。</p>
         <span class="card-action">打开工具 <span aria-hidden="true">↗</span></span>
       </RouterLink>

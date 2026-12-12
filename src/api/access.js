@@ -1,4 +1,4 @@
-// 与电脑手机同步共用服务端会话；密码和 CSRF 不进入持久存储。
+// 与信息同步共用服务端会话；密码和 CSRF 不进入持久存储。
 let csrf = ''
 let revision = 0
 const listeners = new Set()

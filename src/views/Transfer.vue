@@ -22,7 +22,7 @@ async function connect() {
     if (!response.ok || data?.status !== 'ok') throw new Error('unavailable')
     if (!disposed && controller === current) ready.value = true
   } catch {
-    if (!disposed && controller === current) error.value = '电脑手机同步服务暂时不可用，请稍后重试。'
+    if (!disposed && controller === current) error.value = '信息同步服务暂时不可用，请稍后重试。'
   } finally {
     clearTimeout(timer)
     if (!disposed && controller === current) loading.value = false
@@ -41,16 +41,16 @@ onBeforeUnmount(() => { disposed = true; controller?.abort() })
 </script>
 
 <template>
-  <section class="transfer-page" aria-label="电脑手机同步">
+  <section class="transfer-page" aria-label="信息同步">
     <template v-if="!ready">
-      <h1>电脑手机同步</h1>
+      <h1>信息同步</h1>
       <p v-if="loading" role="status">正在连接传输服务……</p>
       <template v-else>
         <p class="error-message" role="alert">{{ error }}</p>
         <button class="button" type="button" @click="connect">重新连接</button>
       </template>
     </template>
-    <iframe v-else src="/transfer/?embedded=1" title="电脑手机同步传输空间" allow="clipboard-write" />
+    <iframe v-else src="/transfer/?embedded=1" title="信息同步传输空间" allow="clipboard-write" />
   </section>
 </template>
 

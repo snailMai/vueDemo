@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { checkAccess, onAccessRequired, signInAccess, signOutAccess } from '../api/access.js'
 
 const emit = defineEmits(['authenticated', 'locked'])
-// 与电脑手机同步同一品牌图标，由传输服务同源提供；运行时绑定避免构建期解析绝对路径。
+// 与信息同步同一品牌图标，由传输服务同源提供；运行时绑定避免构建期解析绝对路径。
 const ACCESS_ICON = '/transfer/static/icon.svg'
 const allowed = ref(false)
 const checking = ref(true)
@@ -91,7 +91,7 @@ onBeforeUnmount(() => { disposed = true; revision++; unsubscribe(); document.rem
 </template>
 
 <style scoped>
-/* 与电脑手机同步登录卡同一套结构（图标＋眉标＋标题＋说明＋密码＋全宽主按钮＋脚注），
+/* 与信息同步登录卡同一套结构（图标＋眉标＋标题＋说明＋密码＋全宽主按钮＋脚注），
    且与传输全屏登录卡一致在可视区域垂直居中；字体规格与传输卡逐项对齐。 */
 .access-screen { min-height: 100dvh; display: grid; padding: 28px; box-sizing: border-box; }
 .todoist-access { width: min(440px, 100%); box-sizing: border-box; margin: auto; padding: 44px; background: #fff; border: 1px solid var(--border); border-radius: 14px; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; color: #24342e; }
