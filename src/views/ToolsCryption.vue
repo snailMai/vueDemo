@@ -56,7 +56,7 @@ onBeforeUnmount(reset)
         <p class="eyebrow">TEXT UTILITY / 01</p>
         <h1>文本加解密</h1>
       </div>
-      <p class="page-description">一把密钥，一段文本。加密新内容，或解密已有内容。</p>
+      <p class="page-description">密钥和文本会发送到服务器，请勿输入敏感内容。</p>
     </header>
     <div class="cryption-body">
       <!-- 使用统一自定义校验；等待时禁用输入，重置按钮保留可用以便取消。 -->

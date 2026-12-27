@@ -19,7 +19,7 @@ function createPage(t, send, fetchTasks = async () => []) {
     fetchTodoistTasks: fetchTasks,
     useTodoistQueue: () => (queue = useTodoistQueue(send))
   })
-  vm.runInContext(source + '\nglobalThis.subject = { addInput, addPriority, activePriority, addTask, switchPriority, loadTasks, visibleTasks };', context)
+  vm.runInContext(source + '\nglobalThis.subject = { addInput, addPriority, activePriority, addTask, switchPriority, loadTasks, visibleTasks, pendingAdds, lockTodoist };', context)
   t.after(() => cleanup.forEach(callback => callback()))
   return { page: context.subject, queue }
 }
@@ -113,4 +113,50 @@ test('明确失败恢复名称，不重置用户选择的新增级别', async t 
   await new Promise(resolve => setTimeout(resolve, 0))
   assert.equal(page.addInput.value, '合成失败任务')
   assert.equal(page.addPriority.value, 'P1')
+})
+
+test('连续新增在首次读取期间完成，等待末次快照后对账', async t => {
+  const reads = []
+  const { page } = createPage(t, async () => '合成成功', () => new Promise(resolve => reads.push(resolve)))
+  for (const name of ['甲', '乙']) {
+    page.addInput.value = name
+    page.addTask()
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  assert.equal(reads.length, 1)
+  reads[0]([])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(reads.length, 2)
+  assert.equal(page.pendingAdds.value.length, 2)
+  reads[1](['甲', '乙'].map(key => ({ key, priority: 'P1' })))
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(page.pendingAdds.value.length, 0)
+  assert.equal(page.visibleTasks.value.length, 2)
+})
+
+test('写成功但刷新失败保留待同步，手动刷新成功后清除，不重复写', async t => {
+  let reads = 0, writes = 0
+  const { page } = createPage(t, async () => { writes++; return '合成成功' }, async () => {
+    if (++reads === 1) throw Error('合成断网')
+    return [{ key: '甲', priority: 'P1' }]
+  })
+  page.addInput.value = '甲'
+  page.addTask()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(page.pendingAdds.value.length, 1)
+  await page.loadTasks()
+  assert.equal(page.pendingAdds.value.length, 0)
+  assert.equal(writes, 1)
+})
+
+test('锁定后不再发起已排队的补刷', async t => {
+  const reads = []
+  const { page } = createPage(t, async () => '', () => new Promise(resolve => reads.push(resolve)))
+  const loading = page.loadTasks()
+  page.loadTasks()
+  page.lockTodoist()
+  reads[0]([])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(reads.length, 1)
+  assert.equal(await loading, false)
 })

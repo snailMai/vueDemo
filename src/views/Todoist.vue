@@ -41,6 +41,7 @@ let loadController = null
 let loadPromise = null
 let reloadRequested = false
 let unmounted = false
+let locked = false
 
 const { entries, submit, query, confirm, cancel, dispose } = useTodoistQueue()
 
@@ -70,13 +71,17 @@ const showEdit = computed(() => editingId.value !== null && selectedCount.value 
 
 // 页面打开与点刷新都调只读接口；切换优先级只是本地过滤，不调接口。
 function loadTasks() {
-  if (unmounted) return Promise.resolve()
+  if (unmounted || locked) return Promise.resolve(false)
   if (loadPromise) { reloadRequested = true; return loadPromise }
   loadPromise = (async () => {
-    let success
-    do { reloadRequested = false; success = await readTasks() } while (reloadRequested && !unmounted)
-    return success
-  })().finally(() => { loadPromise = null })
+    try {
+      let success
+      do { reloadRequested = false; success = await readTasks() } while (reloadRequested && !unmounted && !locked)
+      return success
+    } finally {
+      loadPromise = null
+    }
+  })()
   return loadPromise
 }
 async function readTasks() {
@@ -85,9 +90,13 @@ async function readTasks() {
   loadController = controller
   loading.value = true
   try {
+    // 仅对账本次读取开始前已成功的写入，后续成功项留给补刷。
+    const confirmed = new Set(pendingAdds.value.filter(item => item.committed).map(item => item.key))
     const list = await fetchTodoistTasks(controller.signal)
     if (controller.signal.aborted || unmounted) return false
+    if (reloadRequested) return false
     tasks.value = list
+    pendingAdds.value = pendingAdds.value.filter(item => !confirmed.has(item.key))
     const alive = new Set(list.map(task => task.key))
     selected.value = new Set([...selected.value].filter(id => alive.has(id)))
     return true
@@ -114,8 +123,11 @@ function submitCommand(command, hooks) {
 
 // 命令成功落定后重新读文件对账；添加的「待同步」条目在对账后移除，由真实编号条目替代。
 async function settleEntry(entry) {
+  if (locked || unmounted) return
+  const pending = pendingAdds.value.find(item => item.key === entry.requestId)
+  if (pending) pending.committed = true
   const refreshed = await loadTasks()
-  pendingAdds.value = pendingAdds.value.filter(item => item.key !== entry.requestId)
+  if (locked || unmounted) return
   showNotice(refreshed ? 'ok' : 'error', refreshed ? `✓ ${entry.command} 执行成功，列表已更新。` : '任务已处理，但列表刷新失败，请手动刷新。')
 }
 
@@ -263,7 +275,15 @@ function formatTime(date) {
   return date.toLocaleTimeString('zh-CN', { hour12: false })
 }
 
+function unlockTodoist() {
+  locked = false
+  return loadTasks()
+}
+
 function lockTodoist() {
+  locked = true
+  reloadRequested = false
+  notice.value = null
   loadController?.abort()
   tasks.value = []
   pendingAdds.value = []
@@ -281,7 +301,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <TodoistAccess v-slot @authenticated="loadTasks" @locked="lockTodoist">
+  <TodoistAccess v-slot @authenticated="unlockTodoist" @locked="lockTodoist">
   <section class="todoist-page">
     <h1 class="visually-hidden">Todoist</h1>
 
@@ -299,7 +319,7 @@ onBeforeUnmount(() => {
           <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" />
           <path d="M8 4.5V8l2.5 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        定时任务
+        定时任务（演示）
       </button>
       <button class="refresh-btn" type="button" :class="{ spinning: loading }" :disabled="loading"
         title="重新读取任务列表" @click="loadTasks">
