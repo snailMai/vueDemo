@@ -1,5 +1,7 @@
 # 工具前端
 
+待办根据传输会话接口返回的 unified 显示本站统一登录入口，默认仍为密码登录。仅在后端确认已登录时显示任务。
+
 当前源码及部署版本为 `v4.3.7`，「信息同步」为传输工具在站内的名称。浏览器页签与「常用工具」左侧品牌图标统一使用 `src/assets/wrench.png`，页签 ICO 包含 16／32／48／64／128／256 px；桌面品牌图标 36 px、手机 28 px。首页主标题、顶部说明、卡片描述及底部注释保持紧凑单行，四张竖向卡片和信息同步入口保留，可见文案统一为 Todoist。此前随机密码页新增字符类别勾选，文本加解密页默认解密并支持成功后自动复制，随机密码页密码位数默认 10 位。加解密与随机密码页保持一屏展示，原共享登录、传输服务及 Java 接口不变。
 
 待办写入成功但读取失败时会保留「待同步」，请手动刷新核对，避免重复提交。定时任务仅演示，不保存。文本加解密会向服务端发送密钥和文本，请勿输入敏感信息。
@@ -10,7 +12,7 @@ Vue 3／Vite 前端，提供首页、加解密、随机密码、todoist 与信�
 
 ## 信息同步
 
-左侧导航在 todoist 后增加 `/Transfer`，嵌入同源 `/transfer/?embedded=1` 的实际传输界面。`Transfer.vue` 检查独立服务是否可用，失败可重试，离开页面取消检查并卸载界面。原有登录、文字／图片／文件上传、历史和下载由 txcBlog 仓库的 `transfer-service/` 实现，本机源码路径为 `/Users/macminimai/ai/project/personal-tools/back-end/blog/transfer-service`，Vue 不复制存储逻辑。开发时按该目录 README 以 `--prefix /transfer --origin http://127.0.0.1:8080` 启动；预览时来源相应设置为 4173。生产需要单独发布代理和传输服务，不会随 Git 提交自动上线。
+左侧导航在 todoist 后增加 `/Transfer`，嵌入同源 `/transfer/?embedded=1` 的实际传输界面。`Transfer.vue` 检查独立服务是否可用，失败可重试，离开页面取消检查并卸载界面。原有登录、文字／图片／文件上传、历史和下载由 txcBlog 仓库的 `transfer-service/` 实现，本机源码路径为 `~/ai/project/personal-tools/back-end/blog/transfer-service`，Vue 不复制存储逻辑。开发时按该目录 README 以 `--prefix /transfer --origin http://127.0.0.1:8080` 启动；预览时来源相应设置为 4173。生产需要单独发布代理和传输服务，不会随 Git 提交自动上线。
 
 该入口已于 2026-10-28 随 v0.7.0 部署。正式 HTTP 本机端口 8789 打开的同步页会转向 `https://tools.20242233.xyz/Transfer`，其他开发／测试端口继续使用各自代理，不放宽后端来源限制。原有 todoist 与 Java 服务保持不变。
 

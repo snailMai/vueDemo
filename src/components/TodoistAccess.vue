@@ -5,6 +5,7 @@ import { checkAccess, onAccessRequired, signInAccess, signOutAccess } from '../a
 const emit = defineEmits(['authenticated', 'locked'])
 // 与信息同步同一品牌图标，由传输服务同源提供；运行时绑定避免构建期解析绝对路径。
 const ACCESS_ICON = '/transfer/static/icon.svg'
+const unified = ref(false)
 const allowed = ref(false)
 const checking = ref(true)
 const busy = ref(false)
@@ -23,7 +24,7 @@ async function refresh() {
   checking.value = true
   error.value = ''
   try {
-    const authenticated = await checkAccess()
+    const authenticated = await checkAccess(value => { unified.value = value })
     if (disposed || current !== revision) return
     const wasAllowed = allowed.value
     allowed.value = authenticated
@@ -74,6 +75,7 @@ onBeforeUnmount(() => { disposed = true; revision++; unsubscribe(); document.rem
         </div>
       </div>
       <p v-if="checking" class="access-desc" role="status">正在检查登录状态……</p>
+      <a v-else-if="unified" class="access-submit" href="/sso/login?return=/Todoist">统一登录 →</a>
       <form v-else @submit.prevent="login">
         <p class="access-desc">输入密码，查看和管理你的待办任务。</p>
         <label for="todoist-password">访问密码</label>

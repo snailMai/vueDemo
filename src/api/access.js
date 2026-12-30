@@ -36,11 +36,12 @@ function saveCsrf(data, current) {
   if (typeof data.csrf !== 'string' || !/^[a-f0-9]{64}$/.test(data.csrf)) throw new Error('登录服务响应异常，请刷新后重试。')
   if (revision === current) csrf = data.csrf
 }
-export async function checkAccess() {
+export async function checkAccess(onMode) {
   const current = ++revision
   const data = await request('session')
   if (typeof data.authenticated !== 'boolean') throw new Error('登录服务响应异常，请稍后重试。')
   saveCsrf(data, current)
+  if (revision === current) onMode?.(data.unified === true)
   return data.authenticated
 }
 export async function signInAccess(password) {
